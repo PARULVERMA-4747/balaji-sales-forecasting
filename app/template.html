@@ -1,0 +1,528 @@
+<meta charset="utf-8">
+<title>Snack Demand Planning Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* Layout: a planner's weekly desk. Header + KPI strip, then five tabbed views read top-down: overview, one series, orders to place, partners, model trust */
+:root{
+  --bg:#f4f3ef; --panel:#fcfcfb; --soft:#eeede7; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --line:#e1e0d9; --axis:#c3c2b7; --accent:#b4531a; --accent-soft:#f6e6da;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4;
+  --good:#0ca30c; --good-ink:#006300; --warn:#fab219; --serious:#ec835a; --crit:#d03b3b;
+  --seq1:#cde2fb; --seq2:#86b6ef; --seq3:#3987e5; --seq4:#1c5cab; --seq5:#0d366b;
+  --display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d0d0d; --panel:#1a1a19; --soft:#232321; --ink:#f0efec; --ink2:#c3c2b7; --muted:#898781;
+  --line:#2c2c2a; --axis:#383835; --accent:#e58a4e; --accent-soft:#3a2516;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181;
+  --good-ink:#0ca30c; --seq1:#16304f; --seq2:#184f95; --seq3:#2a78d6; --seq4:#6da7ec; --seq5:#cde2fb; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d0d0d; --panel:#1a1a19; --soft:#232321; --ink:#f0efec; --ink2:#c3c2b7; --muted:#898781;
+  --line:#2c2c2a; --axis:#383835; --accent:#e58a4e; --accent-soft:#3a2516;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181;
+  --good-ink:#0ca30c; --seq1:#16304f; --seq2:#184f95; --seq3:#2a78d6; --seq4:#6da7ec; --seq5:#cde2fb; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-block:18px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px}
+h1{font:700 30px/1.05 var(--display);margin:0;letter-spacing:.2px;text-wrap:balance}
+.sub{color:var(--ink2);font-size:14px;max-width:70ch}
+.runbox{font:12px/1.6 var(--mono);color:var(--ink2);text-align:right}
+.runbox b{color:var(--ink);font-weight:500}
+.note{background:var(--accent-soft);color:var(--ink);border-radius:6px;padding:8px 12px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.kpi span{display:block;font:600 12px var(--display);letter-spacing:1px;text-transform:uppercase;color:var(--ink2)}
+.kpi b{display:block;font:600 26px/1.2 var(--display)}
+.kpi small{color:var(--ink2);font-size:12.5px}
+.up{color:var(--good-ink)} .down{color:var(--crit)}
+nav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--ink)}
+nav a{font:600 15px var(--display);letter-spacing:.4px;color:var(--ink2);text-decoration:none;padding:8px 14px;border-radius:6px 6px 0 0}
+nav a:hover{color:var(--ink);background:var(--soft)}
+nav a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.view{display:flex;flex-direction:column;gap:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.grid2e{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:900px){.grid2,.grid2e{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+h2{font:600 19px/1.2 var(--display);margin:0 0 4px;text-wrap:balance}
+.lede{color:var(--ink2);font-size:13.5px;margin:0 0 12px;max-width:75ch}
+.chartbox{position:relative;height:300px}
+.chartbox.tall{height:340px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink2);margin-bottom:8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.legend i.band{height:10px;opacity:.35}
+.legend i.shade{height:10px;background:var(--accent-soft);border:1px solid var(--line)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{font:600 12px var(--display);letter-spacing:.8px;text-transform:uppercase;color:var(--ink2);text-align:left;padding:7px 8px;border-bottom:1px solid var(--axis);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.code{font:12px var(--mono);color:var(--ink2)}
+.bar{height:8px;background:var(--soft);border-radius:4px;min-width:70px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--s1)}
+.pill{display:inline-flex;align-items:center;gap:5px;font:600 12px var(--display);letter-spacing:.6px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.HIGH_RISK{color:var(--crit);background:color-mix(in srgb,var(--crit) 14%,transparent)}
+.REORDER{color:#a26a00;background:color-mix(in srgb,var(--warn) 22%,transparent)}
+:root[data-theme="dark"] .REORDER{color:var(--warn)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .REORDER{color:var(--warn)}}
+.EXCESS{color:var(--s1);background:color-mix(in srgb,var(--s1) 14%,transparent)}
+.OK{color:var(--good-ink);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px}
+label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--ink2)}
+select,input{font:500 14px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--axis);border-radius:6px;padding:7px 9px;min-width:0}
+input[type=number]{font-family:var(--mono);width:130px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:8px 12px;min-width:120px}
+.chip b{display:block;font:600 22px var(--display)}
+.chip span{font-size:12.5px;color:var(--ink2)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.fact{background:var(--soft);border-radius:6px;padding:8px 10px;font-size:13px;color:var(--ink2)}
+.fact b{display:block;color:var(--ink);font:600 18px var(--display)}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}
+.calc output{display:block;font:600 26px var(--display);color:var(--accent)}
+.formula{font:12.5px var(--mono);color:var(--ink2);background:var(--soft);padding:6px 9px;border-radius:5px;margin-top:8px;overflow-x:auto}
+.catbars{display:flex;flex-direction:column;gap:9px}
+.catrow{display:grid;grid-template-columns:120px minmax(0,1fr) 64px 70px;gap:10px;align-items:center;font-size:13.5px}
+.catrow .bar{height:12px}
+@media (max-width:460px){.catrow{grid-template-columns:96px minmax(0,1fr) 54px}.catrow .yoy{display:none}}
+.callout{border-left:3px solid var(--accent);padding:4px 0 4px 12px;font-size:14px}
+.callout b{font-family:var(--display);font-size:17px}
+svg text{font-family:var(--body)}
+.heat td.v{text-align:center;font-variant-numeric:tabular-nums;font-weight:600;border:2px solid var(--panel)}
+footer{color:var(--muted);font-size:12.5px;max-width:90ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Snack Demand Planning Desk</h1>
+      <div class="sub">Weekly demand forecasts and replenishment for 20 SKUs across 13 distributors in Gujarat, Maharashtra, Madhya Pradesh and Rajasthan.</div>
+    </div>
+    <div class="runbox" id="runbox"></div>
+  </header>
+  <div class="note">Case study modelled on the business described in the Balaji Wafers company study. All products, distributors and numbers are synthetic and illustrative; they are not Balaji Wafers data, and this page is not affiliated with the company.</div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <nav id="nav" aria-label="Views">
+    <a href="#overview">Overview</a>
+    <a href="#forecast">Forecast explorer</a>
+    <a href="#replenish">Replenishment</a>
+    <a href="#partners">Distributors</a>
+    <a href="#accuracy">Accuracy &amp; festivals</a>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <section class="view" id="v-overview">
+    <div class="panel">
+      <h2 id="nat-title">National weekly sales and the next 4 weeks</h2>
+      <p class="lede">Secondary sales (distributor to retailer), packets per week. Shaded columns are festival weeks; the dashed orange line is the model's forecast with an 80% range.</p>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Actual sales</span><span><i style="background:var(--s2)"></i>Forecast</span><span><i class="band" style="background:var(--s2)"></i>80% range</span><span><i class="shade"></i>Festival week</span></div>
+      <div class="chartbox tall"><canvas id="c-nat" role="img" aria-label="National weekly sales with 4-week forecast"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <h2>Sales by region</h2>
+        <p class="lede">Last 52 weeks plus forecast. North-West is the smallest region but the fastest growing.</p>
+        <div class="legend" id="reg-legend"></div>
+        <div class="chartbox"><canvas id="c-reg" role="img" aria-label="Weekly sales by region"></canvas></div>
+      </div>
+      <div class="panel">
+        <h2>Region scorecard, last 13 weeks</h2>
+        <p class="lede">Compared with the same 13 weeks a year earlier (SQL: region_performance).</p>
+        <div class="tbl"><table><thead><tr><th>Region</th><th class="n">Packets</th><th class="n">Net sales</th><th class="n">YoY</th></tr></thead><tbody id="reg-tbl"></tbody></table></div>
+        <h2 style="margin-top:18px">Top 3 SKUs per region</h2>
+        <div class="tbl"><table><thead><tr><th>Region</th><th>#</th><th>SKU</th><th class="n">Packets</th></tr></thead><tbody id="top-tbl"></tbody></table></div>
+      </div>
+    </div>
+    <div class="grid2e">
+      <div class="panel">
+        <h2>Category mix, last 13 weeks</h2>
+        <p class="lede">Share of packets and growth vs last year. Western Snacks doubled after the Chilli Puffs launch in March 2026.</p>
+        <div class="catbars" id="catbars"></div>
+      </div>
+      <div class="panel">
+        <h2>Primary vs secondary sales</h2>
+        <p class="lede">Factory shipments to distributors vs distributor sales to shops, per month. Gaps are stock building up or running down in the pipeline.</p>
+        <div class="legend"><span><i style="background:var(--s1)"></i>Secondary (sold to shops)</span><span><i style="background:var(--s3)"></i>Primary (shipped to distributors)</span></div>
+        <div class="chartbox"><canvas id="c-ps" role="img" aria-label="Monthly primary versus secondary sales"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORECAST EXPLORER -->
+  <section class="view" id="v-forecast" hidden>
+    <div class="panel">
+      <h2>One SKU at one distributor</h2>
+      <p class="lede">The model forecasts each of the 260 SKU × distributor series. Red markers are weeks the distributor ran out of stock, so actual demand was higher than the sales shown.</p>
+      <div class="controls">
+        <label>SKU<select id="f-sku"></select></label>
+        <label>Distributor<select id="f-dist"></select></label>
+      </div>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Actual sales</span><span><i style="background:var(--s2)"></i>Forecast</span><span><i class="band" style="background:var(--s2)"></i>80% range</span><span><i style="background:var(--crit);height:8px;width:8px;border-radius:50%"></i>Stock-out week</span></div>
+      <div class="chartbox tall"><canvas id="c-series" role="img" aria-label="Sales and forecast for the selected series"></canvas></div>
+      <div class="facts" id="f-facts"></div>
+    </div>
+  </section>
+
+  <!-- REPLENISHMENT -->
+  <section class="view" id="v-replenish" hidden>
+    <div class="panel">
+      <h2 id="rp-title">Orders to place for the week of 2 Nov</h2>
+      <p class="lede">For every series: stock on hand plus stock in transit, compared with next week's forecast. Safety stock covers 95% of demand swings. A planner approves, changes or rejects each order through the API.</p>
+      <div class="chips" id="rp-chips"></div>
+    </div>
+    <div class="panel">
+      <div class="controls">
+        <label>Alert<select id="r-alert"><option value="">All alerts</option><option>HIGH_RISK</option><option>REORDER</option><option>EXCESS</option><option>OK</option></select></label>
+        <label>Region<select id="r-region"><option value="">All regions</option></select></label>
+        <label>Category<select id="r-cat"><option value="">All categories</option></select></label>
+        <label>Search<input id="r-q" type="search" placeholder="SKU or distributor"></label>
+      </div>
+      <div class="tbl"><table>
+        <thead><tr><th>Alert</th><th>SKU</th><th>Distributor</th><th class="n">On hand + incoming</th><th class="n">Forecast next wk</th><th class="n">Reorder point</th><th>Stock-out chance</th><th class="n">Order qty</th></tr></thead>
+        <tbody id="rp-tbl"></tbody></table></div>
+      <p class="lede" id="rp-count" style="margin-top:8px"></p>
+    </div>
+    <div class="grid2e">
+      <div class="panel">
+        <h2>Reorder point calculator</h2>
+        <p class="lede">The formula from section 8.3 of the study. Pre-filled with its example.</p>
+        <div class="calc">
+          <label>Avg daily demand (packets)<input id="rop-d" type="number" value="100" min="0"></label>
+          <label>Lead time (days)<input id="rop-l" type="number" value="3" min="0"></label>
+          <label>Safety stock (packets)<input id="rop-s" type="number" value="120" min="0"></label>
+          <div><span class="lede" style="margin:0">Reorder point</span><output id="rop-out"></output></div>
+        </div>
+        <div class="formula">Reorder point = avg daily demand × lead time + safety stock</div>
+      </div>
+      <div class="panel">
+        <h2>Territory what-if</h2>
+        <p class="lede">The planning estimate from section 13 of the study. Pre-filled with its example.</p>
+        <div class="calc">
+          <label>Current weekly demand<input id="wi-d" type="number" value="10000" min="0"></label>
+          <label>Outlet growth %<input id="wi-o" type="number" value="5" step="0.5"></label>
+          <label>Productivity growth %<input id="wi-p" type="number" value="3" step="0.5"></label>
+          <div><span class="lede" style="margin:0">Forecast per week</span><output id="wi-out"></output></div>
+        </div>
+        <div class="formula">Forecast = current × (1 + outlet growth) × (1 + productivity growth)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DISTRIBUTORS -->
+  <section class="view" id="v-partners" hidden>
+    <div class="panel">
+      <h2>Distributor segments: growth vs service</h2>
+      <p class="lede">Growth is secondary sales vs the same 13 weeks last year, split at the median distributor. Service is fill rate, the share of ordered packets the factory delivered (line at 95%). Quadrants follow section 8.6 of the study.</p>
+      <div style="overflow-x:auto"><svg id="seg-svg" viewBox="0 0 760 430" role="img" aria-label="Distributors placed by growth and fill rate" style="width:100%;min-width:520px;height:auto"></svg></div>
+    </div>
+    <div class="panel">
+      <h2>Distributor scorecard, last 13 weeks</h2>
+      <div class="tbl"><table><thead><tr><th>Distributor</th><th>Region</th><th class="n">Packets</th><th class="n">YoY</th><th class="n">Fill rate</th><th class="n">Stock-out wks</th><th class="n">Stock days</th><th>Segment and action</th></tr></thead><tbody id="seg-tbl"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ACCURACY -->
+  <section class="view" id="v-accuracy" hidden>
+    <div class="grid2e">
+      <div class="panel">
+        <h2>Which forecasting method wins?</h2>
+        <p class="lede">Backtest: the model was re-trained 4 times, each time only on data available at that date, and forecast the next 4 weeks. WAPE is total error as % of actual packets; lower is better.</p>
+        <div class="catbars" id="bt-bars"></div>
+        <div class="tbl" style="margin-top:14px"><table><thead><tr><th>Weeks</th><th class="n">Model WAPE</th><th class="n">Naive WAPE</th><th class="n">Model bias</th></tr></thead><tbody id="bt-period"></tbody></table></div>
+      </div>
+      <div class="panel">
+        <h2>Diwali stress test</h2>
+        <p class="lede">Could the model have planned last year's Diwali week? It was trained only on data up to 1 and 2 weeks before.</p>
+        <div id="diwali"></div>
+        <h2 style="margin-top:18px">Error by forecast horizon</h2>
+        <div class="tbl"><table><thead><tr><th>Weeks ahead</th><th class="n">Model WAPE</th><th class="n">Naive WAPE</th><th class="n">Bias</th></tr></thead><tbody id="bt-h"></tbody></table></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Festival uplift by state and category</h2>
+      <p class="lede">Packets in the festival week vs the normal weeks just before it (SQL: festival_uplift, a window function). Darker means bigger lift. Navratri matters most in Gujarat; Diwali lifts namkeen everywhere.</p>
+      <div class="controls"><label>Festival<select id="fest-sel"><option>Diwali</option><option>Pre-Diwali</option><option>Navratri</option><option>Holi</option><option>Eid</option></select></label></div>
+      <div class="tbl"><table class="heat"><thead id="heat-h"></thead><tbody id="heat-b"></tbody></table></div>
+    </div>
+  </section>
+
+  <footer>Built with Python (pandas, scikit-learn gradient boosting), SQLite star schema and SQL KPI queries, and FastAPI. The forecast is of sales. In stock-out weeks true demand was higher, so those weeks are excluded from training targets and from accuracy scoring.</footer>
+</div>
+
+<script>
+const D = __DATA__;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = n => n == null ? "–" : Math.round(n).toLocaleString("en-IN");
+const fmtL = n => n >= 1e7 ? "₹" + (n / 1e7).toFixed(2) + " cr" : "₹" + (n / 1e5).toFixed(1) + " L";
+const pct = (n, d = 1) => n == null ? "–" : (n > 0 ? "+" : "") + Number(n).toFixed(d) + "%";
+const dshort = s => { const d = new Date(s + "T00:00:00Z"); return d.toLocaleDateString("en-GB", {day: "numeric", month: "short", timeZone: "UTC"}); };
+const dlong = s => { const d = new Date(s + "T00:00:00Z"); return d.toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"}); };
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const CAL = Object.fromEntries(D.calendar.map(c => [c.week_start, c]));
+const festName = w => { const c = CAL[w]; if (!c) return ""; return c.diwali_week ? "Diwali" : c.pre_diwali && c.navratri_week ? "Navratri, pre-Diwali" : c.pre_diwali ? "Pre-Diwali" : c.navratri_week ? "Navratri" : c.holi_week ? "Holi" : c.eid_week ? "Eid" : ""; };
+const PROD = Object.fromEntries(D.products.map(p => [p.sku_id, p]));
+const DIST = Object.fromEntries(D.distributors.map(d => [d.distributor_id, d]));
+const REGIONS = ["West", "Central", "North-West"];
+const REGC = {"West": "--s1", "Central": "--s2", "North-West": "--s3"};
+const CATC = {"Wafers": "--s1", "Namkeen": "--s2", "Western Snacks": "--s3", "Noodles": "--s4", "Confectionery": "--s5"};
+
+/* ---------- header & KPIs ---------- */
+const M = D.meta, last = D.national.at(-1).week_start;
+$("runbox").innerHTML = `run <b>${M.run_id}</b><br>model <b>${M.model_version}</b><br>actuals to week of <b>${dlong(last)}</b>`;
+(function kpis() {
+  const n = D.national, cur = n.slice(-13), prev = n.slice(-65, -52);
+  const sum = (a, k) => a.reduce((s, r) => s + r[k], 0);
+  const u = sum(cur, "units"), up = sum(prev, "units"), ns = sum(cur, "net_sales");
+  const so = cur.reduce((s, r) => s + r.stockout_rate_pct, 0) / cur.length;
+  const f1 = D.national_fc[0];
+  const alerts = D.replenishment.filter(r => r.alert === "HIGH_RISK" || r.alert === "REORDER").length;
+  const tiles = [
+    ["Packets, last 13 wks", (u / 1e6).toFixed(2) + " M", `<span class="up">${pct((u / up - 1) * 100)}</span> vs last year`],
+    ["Net sales, last 13 wks", fmtL(ns), "after promo discounts and returns"],
+    ["Next week forecast", (f1.f / 1e3).toFixed(0) + "k", `week of ${dshort(f1.week_start)} · ${festName(f1.week_start) || "normal week"}`],
+    ["Forecast error (WAPE)", M.backtest.champion_wape.toFixed(1) + "%", `naive method ${M.backtest.naive_wape.toFixed(1)}%`],
+    ["Stock-out weeks", so.toFixed(1) + "%", "of SKU × distributor weeks, last 13"],
+    ["Orders to review", alerts, `${M.alerts.HIGH_RISK || 0} high risk · ${M.alerts.REORDER || 0} reorder`],
+  ];
+  $("kpis").innerHTML = tiles.map(t => `<div class="kpi"><span>${t[0]}</span><b>${t[1]}</b><small>${t[2]}</small></div>`).join("");
+})();
+
+/* ---------- Chart.js helpers ---------- */
+const charts = {};
+const festShade = {
+  id: "festShade",
+  beforeDatasetsDraw(chart, args, opts) {
+    const {ctx, chartArea: a, scales: {x}} = chart; if (!opts.weeks) return;
+    ctx.save(); ctx.fillStyle = css("--accent-soft");
+    const w = (x.getPixelForValue(1) - x.getPixelForValue(0)) || 8;
+    opts.weeks.forEach((wk, i) => { if (festName(wk)) ctx.fillRect(x.getPixelForValue(i) - w / 2, a.top, w, a.bottom - a.top); });
+    if (opts.split != null) {
+      const px = x.getPixelForValue(opts.split) + w / 2;
+      ctx.strokeStyle = css("--axis"); ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
+      ctx.setLineDash([]); ctx.fillStyle = css("--muted"); ctx.font = "12px " + css("--body"); ctx.textAlign = "right"; ctx.fillText("forecast", a.right - 4, a.top + 14);
+    }
+    ctx.restore();
+  }
+};
+function baseOpts(weeks, split, yTitle) {
+  return {
+    responsive: true, maintainAspectRatio: false, animation: false,
+    interaction: {mode: "index", intersect: false},
+    plugins: {
+      legend: {display: false}, festShade: {weeks, split},
+      tooltip: {backgroundColor: css("--panel"), titleColor: css("--ink"), bodyColor: css("--ink2"), borderColor: css("--line"), borderWidth: 1,
+        padding: 10, titleFont: {family: css("--body"), weight: "600"}, bodyFont: {family: css("--body")},
+        filter: i => i.raw != null && !i.dataset.hideTip,
+        callbacks: {title: it => { const w = weeks[it[0].dataIndex]; const f = festName(w); return "Week of " + dlong(w) + (f ? " · " + f : ""); },
+                    label: i => " " + i.dataset.label + ": " + fmt(i.raw)}}
+    },
+    scales: {
+      x: {grid: {display: false}, border: {color: css("--axis")}, ticks: {color: css("--muted"), font: {family: css("--body"), size: 11}, maxRotation: 0, autoSkip: true, maxTicksLimit: 9, callback: (v, i) => dshort(weeks[i])}},
+      y: {grid: {color: css("--line")}, border: {display: false}, title: {display: !!yTitle, text: yTitle, color: css("--muted")},
+          ticks: {color: css("--muted"), font: {family: css("--body"), size: 11}, callback: v => v >= 1e6 ? +(v / 1e6).toFixed(2) + "M" : v >= 1e3 ? +(v / 1e3).toFixed(1) + "k" : v}}
+    }
+  };
+}
+const line = (label, data, color, extra = {}) => ({label, data, borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, cubicInterpolationMode: "monotone", spanGaps: false, ...extra});
+const band = (lo, hi, color) => [
+  {label: "80% low", data: lo, borderWidth: 0, pointRadius: 0, fill: false, hideTip: true},
+  {label: "80% range", data: hi, borderWidth: 0, pointRadius: 0, fill: "-1", backgroundColor: color + "33", hideTip: true}];
+function make(id, cfg) { if (charts[id]) charts[id].destroy(); charts[id] = new Chart($(id), {...cfg, plugins: [festShade]}); }
+
+/* ---------- Overview ---------- */
+function drawOverview() {
+  const hist = D.national.slice(-52), fc = D.national_fc;
+  const weeks = hist.map(r => r.week_start).concat(fc.map(r => r.week_start));
+  const nH = hist.length, pad = Array(fc.length).fill(null), padH = Array(nH - 1).fill(null);
+  const actual = hist.map(r => r.units).concat(pad);
+  const f = padH.concat([hist.at(-1).units], fc.map(r => r.f));
+  const lo = padH.concat([hist.at(-1).units], fc.map(r => r.lo)), hi = padH.concat([hist.at(-1).units], fc.map(r => r.hi));
+  const s2 = css("--s2");
+  make("c-nat", {type: "line", data: {labels: weeks, datasets: [line("Actual", actual, css("--s1")), line("Forecast", f, s2, {borderDash: [6, 4]}), ...band(lo, hi, s2)]},
+    options: baseOpts(weeks, nH - 1, "packets per week")});
+
+  const rw = {}; D.region_week.forEach(r => (rw[r.region] ??= {})[r.week_start] = r.units);
+  D.region_fc.forEach(r => (rw[r.region] ??= {})[r.week_start] = r.units);
+  const wk2 = D.national.slice(-52).map(r => r.week_start).concat(fc.map(r => r.week_start));
+  make("c-reg", {type: "line", data: {labels: wk2, datasets: REGIONS.map(g => line(g, wk2.map((w, i) => rw[g][w] ?? null), css(REGC[g]),
+    {segment: {borderDash: c => c.p1DataIndex >= nH ? [6, 4] : undefined}}))}, options: baseOpts(wk2, nH - 1)});
+  $("reg-legend").innerHTML = REGIONS.map(g => `<span><i style="background:var(${REGC[g]})"></i>${g}</span>`).join("") + `<span style="color:var(--muted)">dashed = forecast</span>`;
+
+  $("reg-tbl").innerHTML = D.region_perf.map(r => `<tr><td>${esc(r.region)}</td><td class="n">${fmt(r.units)}</td><td class="n">${fmtL(r.net_sales)}</td><td class="n ${r.yoy_growth_pct >= 0 ? "up" : "down"}">${pct(r.yoy_growth_pct)}</td></tr>`).join("");
+  $("top-tbl").innerHTML = D.top_skus.map(r => `<tr><td>${r.rnk === 1 ? esc(r.region) : ""}</td><td>${r.rnk}</td><td>${esc(r.product_name)}</td><td class="n">${fmt(r.units)}</td></tr>`).join("");
+  const maxShare = Math.max(...D.category_mix.map(c => c.share_pct));
+  $("catbars").innerHTML = D.category_mix.map(c => `<div class="catrow"><span>${esc(c.category)}</span><div class="bar"><i style="width:${c.share_pct / maxShare * 100}%;background:var(${CATC[c.category]})"></i></div><span class="n" style="text-align:right">${c.share_pct.toFixed(1)}%</span><span class="yoy n ${c.yoy_growth_pct >= 0 ? "up" : "down"}" style="text-align:right">${pct(c.yoy_growth_pct)}</span></div>`).join("");
+
+  const ps = D.primary_secondary.slice(-24), mlab = ps.map(r => r.month);
+  const o = baseOpts(mlab, null, "packets per month");
+  o.scales.x.ticks.callback = (v, i) => { const [y, m] = mlab[i].split("-"); return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].at(m - 1) + " " + y.slice(2); };
+  o.plugins.tooltip.callbacks.title = it => mlab[it[0].dataIndex];
+  make("c-ps", {type: "line", data: {labels: mlab, datasets: [line("Secondary", ps.map(r => r.secondary_units), css("--s1"), {tension: 0}), line("Primary", ps.map(r => r.primary_units), css("--s3"), {tension: 0})]}, options: o});
+}
+
+/* ---------- Forecast explorer ---------- */
+function fillSelects() {
+  $("f-sku").innerHTML = D.products.map(p => `<option value="${p.sku_id}">${esc(p.product_name)} (${p.category})</option>`).join("");
+  $("f-dist").innerHTML = D.distributors.map(d => `<option value="${d.distributor_id}">${esc(d.distributor_name)} · ${d.state}</option>`).join("");
+  const top = D.replenishment[0]; $("f-sku").value = top.sku_id; $("f-dist").value = top.distributor_id;
+  ["r-region", "r-cat"].forEach((id, k) => { const vals = k ? [...new Set(D.products.map(p => p.category))] : REGIONS; $(id).innerHTML += vals.map(v => `<option>${v}</option>`).join(""); });
+}
+function drawSeries() {
+  const key = $("f-sku").value + "|" + $("f-dist").value, s = D.series[key];
+  if (!s) { $("f-facts").innerHTML = `<div class="fact">This SKU was not sold by this distributor in the last 26 weeks.</div>`; return; }
+  const h = s.h, f = s.f || [];
+  const weeks = h.map(r => r[0]).concat(f.map(r => r[0]));
+  const nH = h.length, padH = Array(nH - 1).fill(null), pad = Array(f.length).fill(null);
+  const lastU = h.at(-1)[1];
+  const crit = css("--crit"), s1 = css("--s1"), s2 = css("--s2");
+  const ds = [
+    line("Actual", h.map(r => r[1]).concat(pad), s1, {pointRadius: h.map(r => r[2] ? 5 : 0).concat(pad.map(() => 0)), pointBackgroundColor: h.map(r => r[2] ? crit : s1), pointBorderColor: css("--panel"), pointBorderWidth: 2}),
+    line("Forecast", padH.concat([lastU], f.map(r => r[1])), s2, {borderDash: [6, 4]}),
+    ...band(padH.concat([lastU], f.map(r => r[2])), padH.concat([lastU], f.map(r => r[3])), s2)];
+  const o = baseOpts(weeks, nH - 1, "packets per week");
+  o.plugins.tooltip.callbacks.afterBody = it => { const i = it[0].dataIndex; return i < nH ? [h[i][2] ? "Stock-out: demand was higher" : "", h[i][3] ? "Promotion running" : ""].filter(Boolean) : []; };
+  make("c-series", {type: "line", data: {labels: weeks, datasets: ds}, options: o});
+  const r = D.replenishment.find(x => x.sku_id === $("f-sku").value && x.distributor_id === $("f-dist").value);
+  const so = h.filter(x => x[2]).length, promos = D.promo_next.filter(p => p.sku_id === $("f-sku").value && p.distributor_id === $("f-dist").value).map(p => dshort(p.week_start));
+  const facts = [
+    ["Next 4 weeks", fmt(f.reduce((a, x) => a + x[1], 0)) + " packets"],
+    ["Avg last 4 weeks", fmt(h.slice(-4).reduce((a, x) => a + x[1], 0) / 4) + " / wk"],
+    ["Stock-out weeks (26)", so],
+    ["Planned promotions", promos.length ? promos.join(", ") : "none"],
+  ];
+  if (r) facts.push(["Order recommendation", `${fmt(r.recommended_qty)} packets <span class="pill ${r.alert}">${r.alert.replace("_", " ")}</span>`]);
+  $("f-facts").innerHTML = facts.map(x => `<div class="fact">${x[0]}<b>${x[1]}</b></div>`).join("");
+}
+
+/* ---------- Replenishment ---------- */
+function drawReplenish() {
+  const R = D.replenishment, w = D.national_fc[0].week_start;
+  $("rp-title").textContent = `Orders to place for the week of ${dlong(w)}${festName(w) ? " (" + festName(w) + " week)" : ""}`;
+  const cnt = a => R.filter(r => r.alert === a).length;
+  const info = [["HIGH_RISK", "stock-out chance above 50%"], ["REORDER", "below reorder point"], ["EXCESS", "over 4 weeks of stock"], ["OK", "no action"]];
+  $("rp-chips").innerHTML = info.map(([a, t]) => `<div class="chip"><span class="pill ${a}">${a.replace("_", " ")}</span><b>${cnt(a)}</b><span>${t}</span></div>`).join("")
+    + `<div class="chip"><span>Total recommended</span><b>${fmt(R.reduce((s, r) => s + r.recommended_qty, 0))}</b><span>packets to ship</span></div>`;
+  const a = $("r-alert").value, g = $("r-region").value, c = $("r-cat").value, q = $("r-q").value.trim().toLowerCase();
+  const rows = R.filter(r => (!a || r.alert === a) && (!g || r.region === g) && (!c || r.category === c) && (!q || (r.product_name + " " + r.distributor_name + " " + r.sku_id).toLowerCase().includes(q)));
+  const show = rows.slice(0, 60);
+  $("rp-tbl").innerHTML = show.map(r => `<tr>
+    <td><span class="pill ${r.alert}">${r.alert.replace("_", " ")}</span></td>
+    <td>${esc(r.product_name)}<br><span class="code">${r.sku_id}</span></td>
+    <td>${esc(r.distributor_name)}<br><span class="code">${r.region}</span></td>
+    <td class="n">${fmt(r.inventory_position)}</td><td class="n">${fmt(r.forecast_next_week)}</td><td class="n">${fmt(r.reorder_point)}</td>
+    <td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${r.stockout_prob * 100}%;background:${r.stockout_prob > .5 ? "var(--crit)" : r.stockout_prob > .2 ? "var(--warn)" : "var(--s1)"}"></i></div><span class="n" style="min-width:42px;text-align:right">${(r.stockout_prob * 100).toFixed(0)}%</span></div></td>
+    <td class="n"><b>${fmt(r.recommended_qty)}</b></td></tr>`).join("") || `<tr><td colspan="8">No series match these filters. Clear a filter to see more.</td></tr>`;
+  $("rp-count").textContent = `Showing ${show.length} of ${rows.length} matching series, highest stock-out risk first.`;
+}
+function calcs() {
+  const v = id => parseFloat($(id).value) || 0;
+  $("rop-out").textContent = fmt(v("rop-d") * v("rop-l") + v("rop-s")) + " packets";
+  $("wi-out").textContent = fmt(v("wi-d") * (1 + v("wi-o") / 100) * (1 + v("wi-p") / 100)) + " packets";
+}
+
+/* ---------- Distributors ---------- */
+function drawSegments() {
+  const S = D.segments, svg = $("seg-svg");
+  const W = 760, Hh = 430, L = 70, Rr = 30, T = 30, B = 60;
+  const gx = S.map(s => s.yoy_growth * 100), fy = S.map(s => s.fill_rate * 100);
+  const x0 = Math.floor(Math.min(...gx) / 5) * 5, x1 = Math.ceil(Math.max(...gx) / 5) * 5 + 5;
+  const y0 = 89, y1 = 99.5;
+  const X = v => L + (v - x0) / (x1 - x0) * (W - L - Rr), Y = v => T + (y1 - v) / (y1 - y0) * (Hh - T - B);
+  const med = [...gx].sort((a, b) => a - b)[Math.floor(gx.length / 2)];
+  const segC = {"High growth, high service": "--good", "High growth, weak service": "--warn", "Low growth, strong service": "--s1", "Low growth, weak service": "--crit"};
+  let h = `<rect x="${L}" y="${T}" width="${W - L - Rr}" height="${Hh - T - B}" fill="none" stroke="${css("--line")}"/>`;
+  for (let v = x0; v <= x1; v += 5) h += `<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${Hh - B}" stroke="${css("--line")}"/><text x="${X(v)}" y="${Hh - B + 18}" text-anchor="middle" font-size="12" fill="${css("--muted")}">${v}%</text>`;
+  for (let v = 90; v <= 99; v += 1) h += `<line x1="${L}" x2="${W - Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css("--line")}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="${css("--muted")}">${v}%</text>`;
+  h += `<line x1="${X(med)}" x2="${X(med)}" y1="${T}" y2="${Hh - B}" stroke="${css("--axis")}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  h += `<line x1="${L}" x2="${W - Rr}" y1="${Y(95)}" y2="${Y(95)}" stroke="${css("--axis")}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  const q = [["High growth, high service", W - Rr - 8, T + 18, "end"], ["Low growth, strong service", L + 8, T + 18, "start"], ["High growth, weak service", W - Rr - 8, Hh - B - 10, "end"], ["Low growth, weak service", L + 8, Hh - B - 10, "start"]];
+  q.forEach(([t, x, y, a]) => h += `<text x="${x}" y="${y}" text-anchor="${a}" font-size="12.5" font-weight="600" fill="${css("--ink2")}">${t}</text>`);
+  h += `<text x="${(L + W - Rr) / 2}" y="${Hh - 14}" text-anchor="middle" font-size="12.5" fill="${css("--ink2")}">Secondary-sales growth vs last year →</text>`;
+  h += `<text transform="translate(18 ${(T + Hh - B) / 2}) rotate(-90)" text-anchor="middle" font-size="12.5" fill="${css("--ink2")}">Fill rate →</text>`;
+  const boxes = [], short = n => n.replace(/ (Distributors|Distribution|Agencies|Agency|Traders|Supply|Foods|Retail Link|Snack Agency)$/, "");
+  const hit = b => boxes.some(o => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
+  S.forEach(s => boxes.push({x: X(s.yoy_growth * 100) - 8, y: Y(s.fill_rate * 100) - 8, w: 16, h: 16}));
+  S.forEach(s => {
+    const cx = X(s.yoy_growth * 100), cy = Y(s.fill_rate * 100), col = css(segC[s.segment]), t = short(s.distributor_name), tw = t.length * 6.6 + 4;
+    const tries = [];
+    [4, -10, 18, -24, 32, -38, 46, -52].forEach(dy => { tries.push([cx + 11, cy + dy, "start"]); tries.push([cx - 11, cy + dy, "end"]); });
+    let pick = null;
+    for (const tr of tries) { const bx = tr[2] === "end" ? tr[0] - tw : tr[0]; const b = {x: bx, y: tr[1] - 11, w: tw, h: 14}; if (bx > L && bx + tw < W - Rr && b.y > T && !hit(b)) { pick = tr; boxes.push(b); break; } }
+    pick = pick || tries[0];
+    const lead = Math.abs(pick[1] - 4 - cy) > 12 ? `<line x1="${cx}" y1="${cy}" x2="${pick[0]}" y2="${pick[1] - 4}" stroke="${css("--axis")}" stroke-width="1"/>` : "";
+    h += `<g><title>${esc(s.distributor_name)}: growth ${(s.yoy_growth * 100).toFixed(1)}%, fill rate ${(s.fill_rate * 100).toFixed(1)}%</title>${lead}<circle cx="${cx}" cy="${cy}" r="7" fill="${col}" stroke="${css("--panel")}" stroke-width="2"/>
+      <text x="${pick[0]}" y="${pick[1]}" text-anchor="${pick[2]}" font-size="12" fill="${css("--ink")}">${esc(t)}</text></g>`;
+  });
+  svg.innerHTML = h;
+  $("seg-tbl").innerHTML = S.map(s => `<tr><td>${esc(s.distributor_name)}<br><span class="code">${s.distributor_id} · ${esc(s.territory)}</span></td><td>${esc(s.region)}</td>
+    <td class="n">${fmt(s.cur_units)}</td><td class="n ${s.yoy_growth >= 0 ? "up" : "down"}">${pct(s.yoy_growth * 100)}</td><td class="n">${(s.fill_rate * 100).toFixed(1)}%</td>
+    <td class="n">${(s.stockout_rate * 100).toFixed(1)}%</td><td class="n">${s.inventory_days.toFixed(1)}</td>
+    <td><span class="pill" style="color:var(${segC[s.segment]});background:color-mix(in srgb,var(${segC[s.segment]}) 14%,transparent)">${esc(s.segment)}</span><br><span style="font-size:12.5px;color:var(--ink2)">${esc(s.action)}</span></td></tr>`).join("");
+}
+
+/* ---------- Accuracy ---------- */
+function drawAccuracy() {
+  const B = D.backtest, mx = Math.max(...B.map(b => b.wape_pct));
+  const nice = {gradient_boosting: "Gradient boosting (champion)", exp_smoothing: "Exponential smoothing", moving_avg_4wk: "4-week moving average", weighted_avg_3wk: "Weighted avg 0.5/0.3/0.2", naive: "Naive (last week)", seasonal_naive: "Same week last year"};
+  $("bt-bars").innerHTML = B.map(b => `<div class="catrow" style="grid-template-columns:minmax(0,190px) minmax(0,1fr) 60px"><span>${nice[b.model] || b.model}</span><div class="bar"><i style="width:${b.wape_pct / mx * 100}%;background:${b.model === M.champion ? "var(--accent)" : "var(--axis)"}"></i></div><span class="n" style="text-align:right">${b.wape_pct.toFixed(1)}%</span></div>`).join("");
+  $("bt-period").innerHTML = D.bt_period.map(r => `<tr><td>${r.period}</td><td class="n">${r.wape_champion}%</td><td class="n">${r.wape_naive}%</td><td class="n">${pct(r.bias_champion)}</td></tr>`).join("");
+  $("bt-h").innerHTML = D.bt_horizon.map(r => `<tr><td>${r.h}</td><td class="n">${r.wape_champion}%</td><td class="n">${r.wape_naive}%</td><td class="n">${pct(r.bias_champion)}</td></tr>`).join("");
+  $("diwali").innerHTML = (M.diwali_test || []).map(r => `<div class="callout" style="margin-bottom:10px">Forecast made on ${dlong(r.forecast_made_on)} for Diwali week of ${dlong(r.diwali_week)}<br>
+     <b>${fmt(r.forecast_units)}</b> forecast vs <b>${fmt(r.actual_units)}</b> actual packets: <b>${pct(r.error_pct)}</b> error. The naive method was off by ${pct(r.naive_error_pct)}.</div>`).join("");
+  drawHeat();
+}
+function drawHeat() {
+  const fz = $("fest-sel").value, rows = D.festival.filter(r => r.period === fz);
+  const states = ["Gujarat", "Maharashtra", "Madhya Pradesh", "Rajasthan"], cats = ["Wafers", "Namkeen", "Western Snacks", "Noodles", "Confectionery"];
+  const v = (s, c) => (rows.find(r => r.state === s && r.category === c) || {}).uplift_pct;
+  const steps = ["--seq1", "--seq2", "--seq3", "--seq4", "--seq5"];
+  const shade = x => x == null ? "transparent" : `var(${steps[Math.max(0, Math.min(4, Math.floor(x / 10)))]})`;
+  const ink = x => x != null && x >= 20 ? "#ffffff" : css("--ink");
+  $("heat-h").innerHTML = `<tr><th>State</th>${cats.map(c => `<th style="text-align:center">${c}</th>`).join("")}</tr>`;
+  $("heat-b").innerHTML = states.map(s => `<tr><td>${s}</td>${cats.map(c => { const x = v(s, c); return `<td class="v" style="background:${shade(x)};color:${ink(x)}">${x == null ? "–" : pct(x, 0)}</td>`; }).join("")}</tr>`).join("");
+}
+
+/* ---------- routing & theme ---------- */
+const VIEWS = ["overview", "forecast", "replenish", "partners", "accuracy"];
+const drawn = {};
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
+  VIEWS.forEach(x => $("v-" + x).hidden = x !== v);
+  document.querySelectorAll("#nav a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + v ? "page" : "false"));
+  render(v);
+}
+function render(v) {
+  if (typeof Chart === "undefined" && (v === "overview" || v === "forecast")) { document.querySelectorAll(".chartbox").forEach(b => b.innerHTML = '<p class="lede">Charts need an internet connection to load the chart library.</p>'); }
+  try {
+    if (v === "overview") drawOverview();
+    if (v === "forecast") drawSeries();
+    if (v === "replenish") { drawReplenish(); calcs(); }
+    if (v === "partners") drawSegments();
+    if (v === "accuracy") drawAccuracy();
+  } catch (e) { console.error(e); }
+}
+fillSelects();
+["f-sku", "f-dist"].forEach(id => $(id).addEventListener("change", drawSeries));
+["r-alert", "r-region", "r-cat"].forEach(id => $(id).addEventListener("change", drawReplenish));
+$("r-q").addEventListener("input", drawReplenish);
+["rop-d", "rop-l", "rop-s", "wi-d", "wi-o", "wi-p"].forEach(id => $(id).addEventListener("input", calcs));
+$("fest-sel").addEventListener("change", drawHeat);
+window.addEventListener("hashchange", route);
+const rerender = () => route();
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rerender);
+new MutationObserver(rerender).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+route();
+</script>

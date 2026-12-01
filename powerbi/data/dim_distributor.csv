@@ -1,0 +1,14 @@
+distributor_id,distributor_name,territory,city,state,region
+D01,Rajkot Central Distributors,Rajkot,Rajkot,Gujarat,West
+D02,Saurashtra Snack Agency,Rajkot,Rajkot,Gujarat,West
+D03,Ahmedabad East Traders,Ahmedabad,Ahmedabad,Gujarat,West
+D04,Ahmedabad West Supply,Ahmedabad,Ahmedabad,Gujarat,West
+D05,Surat Retail Link,Surat,Surat,Gujarat,West
+D06,Mumbai North Distribution,Mumbai,Mumbai,Maharashtra,West
+D07,Mumbai South Agencies,Mumbai,Mumbai,Maharashtra,West
+D08,Pune Fresh Foods,Pune,Pune,Maharashtra,West
+D09,Nagpur Orange City Traders,Nagpur,Nagpur,Maharashtra,Central
+D10,Indore Malwa Distributors,Indore,Indore,Madhya Pradesh,Central
+D11,Bhopal Lake City Supply,Bhopal,Bhopal,Madhya Pradesh,Central
+D12,Jaipur Pink City Agencies,Jaipur,Jaipur,Rajasthan,North-West
+D13,Udaipur Lakes Distribution,Udaipur,Udaipur,Rajasthan,North-West

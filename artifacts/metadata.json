@@ -1,0 +1,79 @@
+{
+  "model_version": "snack-demand-gbm-v1.0.0",
+  "trained_at_utc": "2026-11-06T12:38:15.232116+00:00",
+  "run_id": "RUN-20261026-001",
+  "origin_week": "2026-10-26",
+  "data_sha256_16": "deaaf1acc4ae07cf",
+  "seed": 7,
+  "champion": "gradient_boosting",
+  "features": [
+    "sku_code",
+    "dist_code",
+    "cat_code",
+    "state_code",
+    "h",
+    "lag0_r",
+    "lag1_r",
+    "lag2_r",
+    "lag3_r",
+    "rm4_r",
+    "rm13_r",
+    "ewm_r",
+    "ly_r",
+    "ly_fest",
+    "so_lag0",
+    "so_cnt4",
+    "outlets",
+    "t_promo",
+    "t_weeks_selling",
+    "woy_sin",
+    "woy_cos",
+    "t_month",
+    "t_diwali_week",
+    "t_pre_diwali",
+    "t_navratri_week",
+    "t_holi_week",
+    "t_eid_week",
+    "t_monsoon"
+  ],
+  "backtest": {
+    "folds": 4,
+    "origins": [
+      "2026-07-06",
+      "2026-08-03",
+      "2026-08-31",
+      "2026-09-28"
+    ],
+    "champion_wape": 9.99,
+    "champion_bias": -0.06,
+    "naive_wape": 14.94,
+    "improvement_vs_naive_pct": 33.1
+  },
+  "diwali_test": [
+    {
+      "diwali_week": "2025-10-20",
+      "forecast_made_on": "2025-10-13",
+      "horizon": 1,
+      "actual_units": 360486,
+      "forecast_units": 358158,
+      "naive_units": 335795,
+      "error_pct": -0.6,
+      "naive_error_pct": -6.8
+    },
+    {
+      "diwali_week": "2025-10-20",
+      "forecast_made_on": "2025-10-06",
+      "horizon": 2,
+      "actual_units": 360486,
+      "forecast_units": 358382,
+      "naive_units": 338894,
+      "error_pct": -0.6,
+      "naive_error_pct": -6.0
+    }
+  ],
+  "alerts": {
+    "OK": 227,
+    "REORDER": 31,
+    "HIGH_RISK": 2
+  }
+}

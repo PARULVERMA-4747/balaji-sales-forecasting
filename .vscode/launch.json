@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "1. Generate data", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/src/generate_data.py", "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "2. Build SQL database", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/src/build_db.py", "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "3. Train + forecast", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/src/train.py", "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "4. Build dashboard", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/src/build_app.py", "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "5. Run API + dashboard", "type": "debugpy", "request": "launch", "module": "uvicorn", "args": ["src.api:app", "--reload", "--port", "8000"], "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "6. Run tests", "type": "debugpy", "request": "launch", "module": "pytest", "args": ["-q"], "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "7. Print SQL KPI queries", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/src/db.py", "cwd": "${workspaceFolder}", "console": "integratedTerminal" }
+  ]
+}

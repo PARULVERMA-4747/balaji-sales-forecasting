@@ -1,0 +1,101 @@
+state,category,period,festival_weeks,avg_units,uplift_pct
+Gujarat,Namkeen,Diwali,2,43805.0,38.7
+Madhya Pradesh,Namkeen,Diwali,2,12995.0,35.9
+Maharashtra,Namkeen,Diwali,2,16356.0,35.3
+Rajasthan,Namkeen,Diwali,2,5698.0,35.0
+Madhya Pradesh,Wafers,Diwali,2,28524.0,31.1
+Gujarat,Confectionery,Diwali,2,7895.0,29.9
+Rajasthan,Wafers,Diwali,2,16276.0,26.8
+Rajasthan,Confectionery,Diwali,2,1472.0,26.3
+Gujarat,Wafers,Diwali,2,142796.0,26.2
+Maharashtra,Wafers,Diwali,2,69150.0,24.8
+Madhya Pradesh,Confectionery,Diwali,2,2234.0,23.1
+Maharashtra,Confectionery,Diwali,2,4563.0,18.2
+Rajasthan,Western Snacks,Diwali,2,1697.0,17.8
+Gujarat,Western Snacks,Diwali,2,8172.0,16.2
+Maharashtra,Western Snacks,Diwali,2,6004.0,11.0
+Madhya Pradesh,Western Snacks,Diwali,2,2069.0,6.1
+Rajasthan,Noodles,Diwali,2,1413.0,-4.7
+Madhya Pradesh,Noodles,Diwali,2,2048.0,-8.5
+Maharashtra,Noodles,Diwali,2,5060.0,-12.3
+Gujarat,Noodles,Diwali,2,5786.0,-13.6
+Maharashtra,Western Snacks,Eid,3,7705.0,25.0
+Maharashtra,Noodles,Eid,3,6518.0,22.3
+Maharashtra,Confectionery,Eid,3,5220.0,22.1
+Gujarat,Western Snacks,Eid,3,9378.0,18.5
+Rajasthan,Western Snacks,Eid,3,2038.0,18.4
+Maharashtra,Wafers,Eid,3,71507.0,17.1
+Rajasthan,Confectionery,Eid,3,1452.0,16.2
+Maharashtra,Namkeen,Eid,3,13643.0,15.3
+Madhya Pradesh,Western Snacks,Eid,3,2524.0,13.1
+Madhya Pradesh,Namkeen,Eid,3,10269.0,11.6
+Rajasthan,Wafers,Eid,3,15648.0,11.6
+Gujarat,Confectionery,Eid,3,7432.0,11.1
+Madhya Pradesh,Confectionery,Eid,3,2147.0,10.9
+Madhya Pradesh,Wafers,Eid,3,26670.0,10.9
+Gujarat,Wafers,Eid,3,133579.0,9.1
+Rajasthan,Noodles,Eid,3,1524.0,8.5
+Gujarat,Namkeen,Eid,3,32933.0,8.3
+Rajasthan,Namkeen,Eid,3,4257.0,5.8
+Gujarat,Noodles,Eid,3,6610.0,3.5
+Madhya Pradesh,Noodles,Eid,3,2059.0,-3.8
+Madhya Pradesh,Western Snacks,Holi,3,2808.0,33.3
+Rajasthan,Noodles,Holi,3,1709.0,26.7
+Madhya Pradesh,Confectionery,Holi,3,2410.0,26.0
+Rajasthan,Western Snacks,Holi,3,2047.0,25.7
+Madhya Pradesh,Namkeen,Holi,3,11289.0,24.3
+Rajasthan,Namkeen,Holi,3,4870.0,23.6
+Rajasthan,Confectionery,Holi,3,1489.0,22.2
+Madhya Pradesh,Noodles,Holi,3,2578.0,21.2
+Madhya Pradesh,Wafers,Holi,3,28543.0,20.8
+Gujarat,Western Snacks,Holi,3,9127.0,19.7
+Maharashtra,Noodles,Holi,3,6177.0,18.7
+Rajasthan,Wafers,Holi,3,16268.0,18.7
+Maharashtra,Western Snacks,Holi,3,6966.0,18.3
+Maharashtra,Confectionery,Holi,3,4651.0,11.8
+Gujarat,Confectionery,Holi,3,7281.0,11.5
+Gujarat,Noodles,Holi,3,6981.0,11.3
+Gujarat,Wafers,Holi,3,132689.0,11.0
+Maharashtra,Wafers,Holi,3,65974.0,10.7
+Gujarat,Namkeen,Holi,3,33032.0,10.5
+Maharashtra,Namkeen,Holi,3,12518.0,8.4
+Gujarat,Wafers,Navratri,6,156876.0,33.5
+Gujarat,Namkeen,Navratri,6,40843.0,25.3
+Maharashtra,Wafers,Navratri,6,62925.0,4.5
+Rajasthan,Wafers,Navratri,6,15679.0,4.2
+Madhya Pradesh,Wafers,Navratri,6,24065.0,4.1
+Rajasthan,Confectionery,Navratri,6,1393.0,3.6
+Rajasthan,Western Snacks,Navratri,6,2279.0,3.0
+Maharashtra,Western Snacks,Navratri,6,8131.0,2.9
+Madhya Pradesh,Namkeen,Navratri,6,10051.0,1.7
+Gujarat,Confectionery,Navratri,6,6368.0,1.5
+Maharashtra,Namkeen,Navratri,6,13144.0,-0.1
+Maharashtra,Confectionery,Navratri,6,4148.0,-0.5
+Rajasthan,Namkeen,Navratri,6,4773.0,-2.4
+Gujarat,Western Snacks,Navratri,6,9614.0,-3.3
+Madhya Pradesh,Confectionery,Navratri,6,1822.0,-5.8
+Rajasthan,Noodles,Navratri,6,1598.0,-6.2
+Maharashtra,Noodles,Navratri,6,5784.0,-6.3
+Madhya Pradesh,Western Snacks,Navratri,6,2530.0,-6.8
+Gujarat,Noodles,Navratri,6,6226.0,-10.2
+Madhya Pradesh,Noodles,Navratri,6,2092.0,-14.0
+Gujarat,Namkeen,Pre-Diwali,6,39839.0,23.0
+Gujarat,Wafers,Pre-Diwali,6,143359.0,22.5
+Madhya Pradesh,Wafers,Pre-Diwali,6,27533.0,20.8
+Rajasthan,Wafers,Pre-Diwali,6,17951.0,19.7
+Madhya Pradesh,Namkeen,Pre-Diwali,6,11670.0,18.7
+Rajasthan,Namkeen,Pre-Diwali,6,5768.0,18.7
+Rajasthan,Confectionery,Pre-Diwali,6,1582.0,17.5
+Maharashtra,Wafers,Pre-Diwali,6,69734.0,16.6
+Maharashtra,Namkeen,Pre-Diwali,6,15135.0,15.8
+Gujarat,Confectionery,Pre-Diwali,6,6951.0,12.3
+Rajasthan,Western Snacks,Pre-Diwali,6,2447.0,11.7
+Maharashtra,Confectionery,Pre-Diwali,6,4553.0,9.6
+Gujarat,Western Snacks,Pre-Diwali,6,10673.0,9.1
+Madhya Pradesh,Confectionery,Pre-Diwali,6,2098.0,8.3
+Madhya Pradesh,Western Snacks,Pre-Diwali,6,2858.0,8.2
+Maharashtra,Western Snacks,Pre-Diwali,6,8518.0,6.4
+Rajasthan,Noodles,Pre-Diwali,6,1556.0,-8.9
+Maharashtra,Noodles,Pre-Diwali,6,5496.0,-10.8
+Gujarat,Noodles,Pre-Diwali,6,5840.0,-15.7
+Madhya Pradesh,Noodles,Pre-Diwali,6,1919.0,-20.0

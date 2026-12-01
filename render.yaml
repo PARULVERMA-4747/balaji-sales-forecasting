@@ -1,0 +1,13 @@
+# Render.com Blueprint (Steps 27-28)
+services:
+  - type: web
+    name: snack-demand-planning
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: SALES_VIEWER_KEY
+        generateValue: true
+      - key: SALES_PLANNER_KEY
+        generateValue: true

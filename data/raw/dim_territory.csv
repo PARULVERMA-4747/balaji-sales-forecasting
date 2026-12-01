@@ -1,0 +1,11 @@
+territory_id,territory,city,state,region
+T01,Rajkot,Rajkot,Gujarat,West
+T02,Ahmedabad,Ahmedabad,Gujarat,West
+T03,Surat,Surat,Gujarat,West
+T04,Mumbai,Mumbai,Maharashtra,West
+T05,Pune,Pune,Maharashtra,West
+T06,Nagpur,Nagpur,Maharashtra,Central
+T07,Indore,Indore,Madhya Pradesh,Central
+T08,Bhopal,Bhopal,Madhya Pradesh,Central
+T09,Jaipur,Jaipur,Rajasthan,North-West
+T10,Udaipur,Udaipur,Rajasthan,North-West

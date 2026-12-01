@@ -1,0 +1,3 @@
+diwali_week,forecast_made_on,horizon,actual_units,forecast_units,naive_units,error_pct,naive_error_pct
+2025-10-20,2025-10-13,1,360486,358158,335795,-0.6,-6.8
+2025-10-20,2025-10-06,2,360486,358382,338894,-0.6,-6.0

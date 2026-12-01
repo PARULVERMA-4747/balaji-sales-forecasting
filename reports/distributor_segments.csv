@@ -1,0 +1,14 @@
+distributor_id,distributor_name,region,territory,cur_units,yoy_growth,fill_rate,stockout_rate,inventory_days,weekly_units_per_outlet,segment,action
+D03,Ahmedabad East Traders,West,Ahmedabad,621459,0.108,0.975,0.008,3.5,53.1,"Low growth, strong service","Review assortment, pricing and retail activation."
+D01,Rajkot Central Distributors,West,Rajkot,619051,0.105,0.978,0.004,3.6,50.1,"Low growth, strong service","Review assortment, pricing and retail activation."
+D05,Surat Retail Link,West,Surat,572656,0.091,0.974,0.042,3.0,55.5,"Low growth, strong service","Review assortment, pricing and retail activation."
+D06,Mumbai North Distribution,West,Mumbai,502095,0.223,0.925,0.165,1.1,38.7,"High growth, weak service",Improve stock planning and delivery capacity.
+D04,Ahmedabad West Supply,West,Ahmedabad,444848,0.064,0.925,0.158,1.4,51.6,"Low growth, weak service",Investigate root causes and create a recovery plan.
+D10,Indore Malwa Distributors,Central,Indore,391472,0.125,0.975,0.004,3.9,37.9,"High growth, high service",Expand coverage and assortment.
+D02,Saurashtra Snack Agency,West,Rajkot,369292,0.076,0.97,0.019,3.0,47.1,"Low growth, strong service","Review assortment, pricing and retail activation."
+D07,Mumbai South Agencies,West,Mumbai,342582,0.171,0.966,0.019,3.1,38.1,"High growth, high service",Expand coverage and assortment.
+D08,Pune Fresh Foods,West,Pune,336570,0.171,0.973,0.012,3.1,39.5,"High growth, high service",Expand coverage and assortment.
+D12,Jaipur Pink City Agencies,North-West,Jaipur,258472,0.286,0.965,0.035,2.4,35.2,"High growth, high service",Expand coverage and assortment.
+D09,Nagpur Orange City Traders,Central,Nagpur,241585,0.14,0.96,0.031,2.4,40.1,"High growth, high service",Expand coverage and assortment.
+D11,Bhopal Lake City Supply,Central,Bhopal,196598,0.036,0.913,0.123,1.6,37.7,"Low growth, weak service",Investigate root causes and create a recovery plan.
+D13,Udaipur Lakes Distribution,North-West,Udaipur,177099,0.385,0.927,0.154,1.4,37.6,"High growth, weak service",Improve stock planning and delivery capacity.

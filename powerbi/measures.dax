@@ -1,0 +1,132 @@
+// =====================================================================
+// DAX measures for the Snack Demand Planning report (Power BI)
+// How to add: Home -> Enter data -> name the table "_Measures" -> Load.
+// Then select _Measures, Modeling -> New measure, paste ONE measure at a time.
+// "Expected" = the value the card should show with no slicers selected
+// (checked in Python against the same CSV files).
+// =====================================================================
+
+// ---------------- Sales (secondary sales: distributor -> shops) ----------------
+Total Units = SUM ( fact_sales[units_sold] )
+// Expected: 4,97,59,377
+
+Net Sales = SUM ( fact_sales[net_sales] )
+// Format: Currency, ₹ English (India). Expected (all history): ₹86,64,24,203 (about ₹86.6 crore)
+
+Units L13W = CALCULATE ( [Total Units], dim_date[is_last_13] = 1 )
+// Expected: 50,73,779
+
+Units PY 13W = CALCULATE ( [Total Units], dim_date[is_prev_year_13] = 1 )
+// Expected: 44,76,534
+
+YoY Growth % = DIVIDE ( [Units L13W] - [Units PY 13W], [Units PY 13W] )
+// Format: Percentage, 1 decimal. Expected: 13.3%
+
+Net Sales L13W = CALCULATE ( [Net Sales], dim_date[is_last_13] = 1 )
+// Expected: ₹8,81,71,414 (about ₹8.82 crore)
+
+Units Same Week LY =
+VAR wk = VALUES ( dim_date[week_index] )
+RETURN
+    CALCULATE (
+        [Total Units],
+        REMOVEFILTERS ( dim_date ),
+        TREATAS ( SELECTCOLUMNS ( wk, "w", dim_date[week_index] - 52 ), dim_date[week_index] )
+    )
+// Our calendar is weekly, so SAMEPERIODLASTYEAR does not work; this shifts 52 weeks instead.
+
+Stock-out Rate % = AVERAGE ( fact_sales[stockout_flag] )
+// Share of SKU x distributor weeks that ran out. Format %. Expected: 5.0% all history
+
+Stock-out Rate L13W % = CALCULATE ( [Stock-out Rate %], dim_date[is_last_13] = 1 )
+// Expected: 6.0%
+
+Active Outlets =
+AVERAGEX (
+    VALUES ( dim_date[week_start] ),
+    CALCULATE ( SUMX ( VALUES ( fact_sales[distributor_id] ), CALCULATE ( MAX ( fact_sales[active_outlets] ) ) ) )
+)
+// Outlets are stored per distributor per week; this adds distributors, then averages weeks.
+
+Active Outlets L13W = CALCULATE ( [Active Outlets], dim_date[is_last_13] = 1 )
+// Expected: 8,842
+
+Weekly Units per Outlet L13W =
+DIVIDE ( DIVIDE ( [Units L13W], 13 ), [Active Outlets L13W] )
+// Expected: 44.1
+
+// ---------------- Distribution (primary vs secondary, service) ----------------
+Primary Units = SUM ( fact_inventory[receipts_units] )
+// Factory -> distributor
+
+Secondary Units = SUM ( fact_inventory[units_sold] )
+// Distributor -> shops
+
+Pipeline Change = [Primary Units] - [Secondary Units]
+
+Fill Rate % = DIVIDE ( SUM ( fact_inventory[in_transit_units] ), SUM ( fact_inventory[order_units] ) )
+
+Fill Rate L13W % = CALCULATE ( [Fill Rate %], dim_date[is_last_13] = 1 )
+// Expected: 95.9%
+
+Inventory Days L13W =
+CALCULATE (
+    DIVIDE ( AVERAGE ( fact_inventory[closing_stock] ), DIVIDE ( AVERAGE ( fact_inventory[units_sold] ), 7 ) ),
+    dim_date[is_last_13] = 1
+)
+// Expected: 2.7 days
+
+// ---------------- Forecast (from the Python model) ----------------
+Forecast Units = SUM ( fact_forecast[forecast_units] )
+// Expected (all 4 weeks): 14,42,758
+
+Forecast Low 80 = SUM ( fact_forecast[lower_80] )
+
+Forecast High 80 = SUM ( fact_forecast[upper_80] )
+
+Next Week Forecast = CALCULATE ( [Forecast Units], fact_forecast[horizon] = 1 )
+// Expected: 3,85,053 (Diwali week of 2 Nov 2026)
+
+Actual Units (history) = CALCULATE ( [Total Units], dim_date[is_history] = 1 )
+
+// ---------------- Replenishment ----------------
+Orders to Review =
+CALCULATE ( COUNTROWS ( fact_replenishment ), fact_replenishment[alert] IN { "HIGH_RISK", "REORDER" } )
+// Expected: 33
+
+High Risk Orders = CALCULATE ( COUNTROWS ( fact_replenishment ), fact_replenishment[alert] = "HIGH_RISK" )
+// Expected: 2
+
+Recommended Qty = SUM ( fact_replenishment[recommended_qty] )
+// Expected: 2,14,671
+
+Avg Stock-out Chance = AVERAGE ( fact_replenishment[stockout_prob] )
+
+Alert Colour =
+SWITCH (
+    SELECTEDVALUE ( fact_replenishment[alert] ),
+    "HIGH_RISK", "#D03B3B",
+    "REORDER", "#FAB219",
+    "EXCESS", "#2A78D6",
+    "#0CA30C"
+)
+// Use in Conditional formatting -> Background colour -> Format style: Field value
+
+// ---------------- Model accuracy ----------------
+Champion WAPE % =
+DIVIDE ( CALCULATE ( MIN ( backtest_models[wape_pct] ), backtest_models[model] = "gradient_boosting" ), 100 )
+// Expected: 10.0%
+
+Naive WAPE % =
+DIVIDE ( CALCULATE ( MIN ( backtest_models[wape_pct] ), backtest_models[model] = "naive" ), 100 )
+// Expected: 14.9%
+
+Improvement vs Naive % = 1 - DIVIDE ( [Champion WAPE %], [Naive WAPE %] )
+// Expected: 33.3%
+
+// ---------------- What-if (needs two What-if parameters, see guide page 3) ----------------
+What-if Forecast =
+[Next Week Forecast]
+    * ( 1 + 'Outlet Growth'[Outlet Growth Value] )
+    * ( 1 + 'Productivity Growth'[Productivity Growth Value] )
+// Section 13 of the study: forecast = current x (1 + outlet growth) x (1 + productivity growth)
